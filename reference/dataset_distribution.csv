@@ -1,0 +1,6 @@
+collection,distinct_triplets,drugs,genes,diseases,gene_queries,multi_gene,disease_queries,multi_disease
+PharmGKB,1184,232,573,140,428,195,1085,85
+DrugBank (mapped),73,50,24,23,53,17,73,0
+DrugBank only,51,40,18,18,43,8,51,0
+Combined,1235,232,573,140,438,208,1122,97
+Full feature vocabulary,,232,657,151,,,,

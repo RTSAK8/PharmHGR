@@ -221,3 +221,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local experiments and third-party input files
+_scratch/
+.DS_Store
+.env*
+.wandb*
+wandb/
+/dataset/
+/data/
+/outputs/
+*.pt
+*.pth
+*.npz
+
+# Provider-controlled inputs, even outside the default data directory
+disease_embeddings.csv
+drug_drug.csv
+drug_embeddings.csv
+drug_protein.csv
+drugbank_triplets.csv
+gene_embeddings.csv
+ppi.csv
+protein_disease.csv
+triplets.csv

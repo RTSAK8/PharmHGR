@@ -1,0 +1,691 @@
+{
+  "protocol_sha256": "1ab1c4d4cae2c9c4a5c0ccc4792b530fa719262935d1b4c76b2ab8ac3b4cd441",
+  "files": {
+    "disease_embeddings.csv": "fa5eff03ed613132ef7fbbfc5ec90549355f70ae1db851a8add4176f0e320d61",
+    "drug_drug.csv": "8216b6860d8a40e590812b5c134308b13bc957e3be39b5f533d4c67262e69321",
+    "drug_embeddings.csv": "7d6cd14a5ff7c09c83fdf9182113846e87da0e384dd1913bcf2b9bfe1ba7642d",
+    "drug_protein.csv": "caa78a71bf4a7e4e4b99eec59370cabccb60239ae97b770752efdd6aadf9eb5f",
+    "drugbank_triplets.csv": "deadd15808452b6e1b6b70d10096e46e7132878d2d4b2e022320a03a04e5c356",
+    "gene_embeddings.csv": "a8e73747d18c88d66c3a53e3da695d315e5e1a0bcfc2e50737a0fbe3b9c9ac8e",
+    "ppi.csv": "2086fd1e0d0b22f0b927acd4c1756570cc7e1152946c2b70735778c023aacd9b",
+    "protein_disease.csv": "372ce829d486a0c92cafe3e2a0d849778fa3fff88026444451794b717b5f0ddd",
+    "triplets.csv": "7ee783d8ff06de6b766a183dee2e3a9db79eba2d135599d97765b8e904c9d891"
+  },
+  "arms": [
+    "full",
+    "no_hg",
+    "no_rgcn",
+    "no_score",
+    "no_qccl",
+    "no_falr",
+    "fixed_gate"
+  ],
+  "seeds": {
+    "disease": [
+      2101,
+      2203,
+      2309,
+      2411,
+      2521
+    ],
+    "gene": [
+      3001,
+      3109,
+      3203,
+      3307,
+      3413
+    ]
+  },
+  "recipes": {
+    "disease_f0": {
+      "split": "5dcd2c6eeb039e58f34264b0b6059c93c76ecf7b81c7596229652a4c582a9bad",
+      "adv": 1.0,
+      "b": 0.3,
+      "drop": 0.2,
+      "lr": 0.002,
+      "q": 0.05,
+      "rho": 0.05,
+      "temp": 0.65,
+      "w": 0.02
+    },
+    "disease_f1": {
+      "split": "7e9183ad3816b5e7b070c0f39f1b3fbb2310289274ab4e1ba84c933c692ffd9f",
+      "adv": 4.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.005,
+      "q": 0.2,
+      "rho": 0.005,
+      "temp": 0.75,
+      "w": 0.01
+    },
+    "disease_f2": {
+      "split": "0a93eb530f6c0a11adcacf774fac98f71abd9c85df7d1a929de20cd23f2c4861",
+      "adv": 4.0,
+      "b": 0.3,
+      "drop": 0.2,
+      "lr": 0.002,
+      "q": 0.05,
+      "rho": 0.25,
+      "temp": 1.0,
+      "w": 0.001
+    },
+    "disease_f3": {
+      "split": "6d89837f9218eb1521a306cf8ea868d6a45b084276345b92d433d5583f499ca5",
+      "adv": 1.0,
+      "b": 0.3,
+      "drop": 0.2,
+      "lr": 0.002,
+      "q": 0.05,
+      "rho": 0.05,
+      "temp": 0.65,
+      "w": 0.02
+    },
+    "disease_f4": {
+      "split": "04724c8fd60d773a62effee456c2f11b1ec3d697d1196f29942b408040ecaf3a",
+      "adv": 16.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.05,
+      "rho": 0.8,
+      "temp": 1.0,
+      "w": 0.003
+    },
+    "disease_f5": {
+      "split": "df9116eca8e78790ae9704d3b77706d10352b214b8e94a349d6d5a1c0fe73f60",
+      "adv": 4.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.005,
+      "q": 0.2,
+      "rho": 0.25,
+      "temp": 1.0,
+      "w": 0.003
+    },
+    "gene_f0": {
+      "split": "ecf1fea34ab98dbcb77e08e37a4d90e6d61a327ee48e5f854431c570898f2197",
+      "adv": 16.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.05,
+      "rho": 0.25,
+      "temp": 1.0,
+      "w": 0.0005
+    },
+    "gene_f1": {
+      "split": "e9912f95101990aca99ea7ced53a5236ccc67d6289c0d83252ffa2493f9ded7b",
+      "adv": 4.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.2,
+      "rho": 0.25,
+      "temp": 1.0,
+      "w": 0.00075
+    },
+    "gene_f2": {
+      "split": "17ec315961e182f3bffc90d246fd73080a13899ff41f9e36995f65d876cbe590",
+      "adv": 1.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.2,
+      "rho": 0.9,
+      "temp": 1.0,
+      "w": 5e-05
+    },
+    "gene_f3": {
+      "split": "7761770590c1980b49f04c9de13e1414397d623978edffb5336d2218c6fcf0b3",
+      "adv": 16.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.2,
+      "rho": 0.25,
+      "temp": 1.0,
+      "w": 0.00030000000000000003
+    },
+    "gene_f4": {
+      "split": "ed97e286b5d1c3c6aa3fb15b60538e9471d219f0dbf2be69bc0d5d1fa09ef9e8",
+      "adv": 16.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.05,
+      "rho": 0.25,
+      "temp": 1.0,
+      "w": 0.0005
+    },
+    "gene_f5": {
+      "split": "44fb3c09aab3a60af7ad7c4ecbf4691535fb1e3d8c97abb7252a9fc20cb92b59",
+      "adv": 16.0,
+      "b": 0.3,
+      "drop": 0.4,
+      "lr": 0.002,
+      "q": 0.2,
+      "rho": 0.25,
+      "temp": 0.65,
+      "w": 0.0005
+    }
+  },
+  "baselines": [
+    "MLP",
+    "GCN",
+    "GraphSAGE",
+    "GAT",
+    "APPNP",
+    "R-GCN",
+    "HAN",
+    "GRAMA-GCN",
+    "GrokFormer",
+    "TF-HNN"
+  ],
+  "baseline_recipes": {
+    "disease_f0": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.005,
+        "variant": 0
+      }
+    },
+    "disease_f1": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.005,
+        "variant": 0
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.005,
+        "variant": 0
+      }
+    },
+    "disease_f2": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 1
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 0
+      }
+    },
+    "disease_f3": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.005,
+        "variant": 0
+      }
+    },
+    "disease_f4": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "APPNP": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GrokFormer": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 0
+      }
+    },
+    "disease_f5": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 0
+      }
+    },
+    "gene_f0": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GCN": {
+        "lr": 0.005,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.005,
+        "variant": 0
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 1
+      }
+    },
+    "gene_f1": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.005,
+        "variant": 0
+      }
+    },
+    "gene_f2": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 1
+      }
+    },
+    "gene_f3": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.005,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 1
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 1
+      }
+    },
+    "gene_f4": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "GrokFormer": {
+        "lr": 0.0005,
+        "variant": 1
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 0
+      }
+    },
+    "gene_f5": {
+      "MLP": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GraphSAGE": {
+        "lr": 0.005,
+        "variant": 0
+      },
+      "GAT": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "APPNP": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "R-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "HAN": {
+        "lr": 0.005,
+        "variant": 1
+      },
+      "GRAMA-GCN": {
+        "lr": 0.002,
+        "variant": 0
+      },
+      "GrokFormer": {
+        "lr": 0.002,
+        "variant": 1
+      },
+      "TF-HNN": {
+        "lr": 0.002,
+        "variant": 1
+      }
+    }
+  }
+}
