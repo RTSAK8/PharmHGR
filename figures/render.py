@@ -32,20 +32,24 @@ def render(source, out):
         folder.mkdir(parents=True, exist_ok=True)
         subprocess.run([sys.executable, HERE / script, *args], cwd=folder, check=True)
 
-    for label, name in (("Figure1", "overview_data.json"), ("Figure4", "frequency_seeds.csv")):
-        (out / label).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(data / name, out / label / name)
+    # Workflow art is fixed for the manuscript, even when plotting new runs.
+    workflow = ROOT / "reference" / "figures" / "workflow.json"
+    (out / "Figure1").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(workflow, out / "Figure1" / workflow.name)
     draw("Figure1", "plot_overview.py")
     draw("Figure2", "extract_summary.py", runs)
     draw("Figure2", "plot_figure2.py")
     draw("Figure3", "plot_figure3.py", "--runs", runs)
-    draw("Figure4", "plot_figure4.py")
     draw("SupplementaryFig1", "plot_supp1.py", runs)
     folder = out / "SupplementaryFig2"
     folder.mkdir(parents=True, exist_ok=True)
     query_summary(data / "query_seeds.csv", folder)
     draw(folder.name, "plot_queries.py")
-    print(f"Rendered Figures 1–4 and Supplementary Figures 1–2 in {out}")
+    folder = out / "SupplementaryFig3"
+    folder.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(data / "frequency_seeds.csv", folder / "frequency_seeds.csv")
+    draw(folder.name, "plot_supp3.py")
+    print(f"Rendered Figures 1–3 and Supplementary Figures 1–3 in {out}")
 
 
 if __name__ == "__main__":

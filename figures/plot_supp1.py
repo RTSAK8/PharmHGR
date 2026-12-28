@@ -36,6 +36,7 @@ def scores(path):
     data = {(r["task"], r["arm"], int(r["fold"]), int(r["seed"])):
             np.array([float(r[k]) for k in METRICS]) for r in rows}
     assert len(data) == len(rows) == 420
+    save("evaluations.csv", ["task", "arm", "fold", "seed"] + METRICS, rows)
     means, cells = [], {}
     for setting in SETTINGS:
         folds = range(1, 6) if setting == "cv" else [0]
@@ -66,11 +67,12 @@ def scores(path):
     return cells
 
 
-INK, MUTED, GRID = "#1C303B", "#526773", "#D6E0E5"
-BLUE = ["#EAF3FA", "#D1E8F6", "#ABD4EF", "#78B7DD", "#529DCB", "#146DA9"]
-ORANGE = ["#FDF1E5", "#FDE1C6", "#FAC894", "#FAA75E", "#E78530", "#B45E1D"]
+INK, MUTED, GRID = "#182C3F", "#506477", "#DEE6EE"
+GAIN = [["#FCF0EF", "#F8DCD9", "#F4BCB9", "#EE9B98", "#E27977", "#B23A3E"],
+        ["#EEF5FC", "#D9E9F9", "#B7D4EE", "#8BB7DE", "#6D9ECE", "#205EA2"]]
+LOSS = ["#F1F3F5", "#DFE3E8", "#C8D1DA", "#A7B4C1", "#8598AA", "#455B72"]
 EDGES = [0, .5, 1, 2, 5, 10, 25]
-W, H = np.array([165, 135]) * 72 / 25.4
+W, H = np.array([165, 140]) * 72 / 25.4
 LEFT, GAP, ROW = 33, 8, 13.4
 COL = (W - LEFT - GAP - 2) / 12
 fonts = {f.name for f in font_manager.fontManager.ttflist}
@@ -79,10 +81,10 @@ mpl.rcParams.update({"font.family": font, "pdf.fonttype": 42, "ps.fonttype": 42,
                      "svg.hashsalt": "PharmHGR-supp1", "figure.facecolor": "white", "savefig.facecolor": "white"})
 
 
-def color(pp):
+def color(pp, task_idx):
     if pp == 0:
         return "white"
-    return (BLUE if pp > 0 else ORANGE)[np.searchsorted(EDGES[1:-1], abs(pp), side="right")]
+    return (GAIN[task_idx] if pp > 0 else LOSS)[np.searchsorted(EDGES[1:-1], abs(pp), side="right")]
 
 
 def draw(cells):
@@ -105,7 +107,7 @@ def draw(cells):
         rect(2, base+14, W-4, .55, GRID)
         for task_idx, task in enumerate(SEEDS):
             left = LEFT + task_idx * (6 * COL + GAP)
-            text(left+3*COL, base+21, task.title(), 8, True)
+            text(left+3*COL, base+21, task.title(), 8, True, GAIN[task_idx][-1])
             for j, (arm, header) in enumerate(zip(ARMS, HEADERS)):
                 x = left + j*COL
                 text(x+COL/2, base+33, header, 6.15, True, MUTED)
@@ -114,20 +116,25 @@ def draw(cells):
                     if not j and not task_idx:
                         text(LEFT-4, y+ROW/2, LABELS[i], 7.1, True, ha="right")
                     cell = cells[setting, task, arm, metric]
-                    fill = color(cell["delta_pp"])
+                    fill = color(cell["delta_pp"], task_idx)
                     rect(x+.38, y+.38, COL-.76, ROW-.76, fill)
-                    fg = "white" if fill in (BLUE[-1], ORANGE[-1]) else INK
+                    fg = "white" if fill in (GAIN[task_idx][-1], LOSS[-1]) else INK
                     text(x+COL/2, y+ROW/2, cell["label"], 7.35, c=fg)
 
-    text(W/2, 350.2, "Full model − variant (percentage points)", 7.6, True)
+    text(W/2, 346, "Full model − variant (points)", 7.6, True)
+    text(W/2-69, 355, "Variant higher", 6.85, True, MUTED)
+    text(W/2+69, 355, "Full model higher", 6.85, True, MUTED)
     step = 23
     start = W/2 - 6*step
-    for i, fill in enumerate(ORANGE[::-1] + BLUE):
-        rect(start+i*step+.25, 358, step-.5, 7, fill)
-    text(start-8, 361.5, "Variant higher", 7.1, True, "#9F5018", "right")
-    text(W-start+8, 361.5, "Full model higher", 7.1, True, BLUE[-1], "left")
+    for i, fill in enumerate(LOSS[::-1]):
+        rect(start+i*step+.25, 360, step-.5, 16, fill)
+    for k, ramp in enumerate(GAIN):
+        for i, fill in enumerate(ramp):
+            rect(start+(6+i)*step+.25, 360+8.5*k, step-.5, 7.5, fill)
+        text(W-start+6, 363.75+8.5*k, ["Disease","Gene"][k], 7.1, True, ramp[-1], "left")
+
     for i, tick in enumerate([-k for k in reversed(EDGES[1:])] + EDGES):
-        text(start+i*step, 372.5, f"{tick:g}".replace("-", "−"), 6.6, c=MUTED)
+        text(start+i*step, 383.3, f"{tick:g}".replace("-", "−"), 6.6, c=MUTED)
     fig.canvas.draw()
     boxes = [t.get_window_extent() for t in fig.texts]
     for n, box in enumerate(boxes):

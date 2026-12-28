@@ -60,7 +60,7 @@ def summarize():
 
 
 def draw(panels):
-    width, height = 170, 78.5
+    width, height = 170, 81.5
     fonts = {f.name for f in font_manager.fontManager.ttflist}
     font = next(n for n in ("Arial", "Liberation Sans", "DejaVu Sans") if n in fonts)
     mpl.rcParams.update({"font.family": font, "pdf.fonttype": 42, "svg.fonttype": "none",
@@ -69,9 +69,11 @@ def draw(panels):
     w, h = fig.get_size_inches()*72
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, w), ylim=(h, 0))
     ax.set_axis_off()
-    ink, muted, accent = "#1C303B", "#475F6C", "#BF183D"
-    scale = LinearSegmentedColormap.from_list(
-        "scores", ["#f3f9fa", "#badfe2", "#75bdc1", "#2a8792", "#125670", "#102c49"], N=1024)
+    ink, muted = "#182C3F", "#506477"
+    accents = ["#B23A3E", "#205EA2"]
+    scales = [LinearSegmentedColormap.from_list(name, colors, N=1024) for name, colors in [
+        ("Disease", ["#FFF8F7","#FAD4D2","#F3A5A2","#DE7370","#B23A3E","#701F2A"]),
+        ("Gene", ["#F6FAFF","#D0E4F6","#9EC5E7","#609BD0","#205EA2","#103961"])]]
 
     def text(x, y, label, size=7, bold=False, color=ink, align="center"):
         ax.text(x, y, label, ha=align, va="center", fontsize=size,
@@ -85,7 +87,10 @@ def draw(panels):
         linear = np.where(c <= .04045, c/12.92, ((c+.055)/1.055)**2.4)
         return "#061E28" if linear @ [.2126, .7152, .0722] > .21 else "white"
 
-    left, outer_gap, inner_gap = 56, 11, 4.6
+    # DejaVu Sans has a wider bold face than Arial and Liberation Sans.
+    wide = font == "DejaVu Sans"
+    left = 64 if wide else 56
+    outer_gap, inner_gap = 11, 4.6
     span = (w - 2 - left - outer_gap)/2
     dx, dy, start = (span - inner_gap)/8, 13.0, 50
     text(left-4, 32.5, "Training count", 7.1, True, align="right")
@@ -93,11 +98,11 @@ def draw(panels):
     for row, method in enumerate(METHODS):
         y = start + row*dy + (2.0 if row else 0)
         text(left-4, y+dy/2, "PharmHGR" if method=="full" else method, 7.1,
-             row==0, accent if row==0 else ink, "right")
+             row==0, ink, "right")
     for i, (task, counts, means) in enumerate(panels):
         x0 = left + i*(span + outer_gap)
         text(x0, 9.4, "AB"[i], 10.0, True, align="left")
-        text(x0+14, 9.4, task.title()+" completion", 8.3, True, align="left")
+        text(x0+14, 9.4, task.title()+" completion", 8.3, True, accents[i], "left")
         for j, title in enumerate(["MRR", "Recall@5"]):
             x = x0 + j*(4*dx + inner_gap)
             text(x+2*dx, 21.3, title, 7.5, True)
@@ -109,24 +114,31 @@ def draw(panels):
                 values = means[:, col, j]
                 for row, value in enumerate(values):
                     y = start + row*dy + (2.0 if row else 0)
-                    bg = scale(value)
+                    bg = scales[i](value)
                     box(xx+.25, y+.25, dx-.5, dy-.5, bg)
                     value_label = "<0.001" if 0 < value < .001 else f"{value:.3f}"
-                    text(xx+dx/2, y+dy/2, value_label, 6.65 if value_label[0]=="<" else 7.0,
+                    text(xx+dx/2, y+dy/2, value_label, (6.0 if wide else 6.65) if value_label[0]=="<" else 7.0,
                          value == max(values), foreground(bg))
     # A shared absolute scale preserves differences between tasks and strata.
     y = start + len(METHODS)*dy + 12.3
     x, width_pt = 123, 200
-    text(x-10, y, "Mean score", 7.2, True, align="right")
-    for step in range(250):
-        box(x+step*width_pt/250, y-2.9, width_pt/250+.75, 5.8, scale(step/249))
+    for k, scale in enumerate(scales):
+        cy=y-1.2+7.2*k
+        text(x-7, cy, scale.name, 6.8, True, accents[k], "right")
+        for step in range(250):
+            box(x+step*width_pt/250, cy-2.7, width_pt/250+.75, 5.4, scale(step/249))
+    text(x-43, y+2.4, "Mean score", 7.2, True, align="right")
     for tick in np.linspace(0, 1, 6):
-        text(x+tick*width_pt, y+8.5, f"{tick:.1f}", 6.7, color=muted)
-    text(x+width_pt+18, y, "Bold", 7.2, True, align="left")
-    text(x+width_pt+36, y, "marks the highest mean", 7.2, align="left")
+        text(x+tick*width_pt, y+14.5, f"{tick:.1f}", 6.7, color=muted)
+    text(x+width_pt+18, y+2.4, "Bold", 7.2, True, align="left")
+    text(x+width_pt+(39 if wide else 36), y+2.4, "marks the highest mean", 7.2, align="left")
+    fig.canvas.draw()
+    for label in ax.texts:
+        bounds = label.get_window_extent()
+        assert fig.bbox.contains(*bounds.min) and fig.bbox.contains(*bounds.max), label
     for fmt, opts in [("pdf", {}), ("svg", {}), ("png", {"dpi": 300}),
                       ("tiff", {"dpi": 600, "pil_kwargs": {"compression": "tiff_lzw"}})]:
-        fig.savefig(ROOT / f"Figure4.{fmt}", **opts)
+        fig.savefig(ROOT / f"SupplementaryFig3.{fmt}", **opts)
     plt.close(fig)
 
 

@@ -1,6 +1,6 @@
 # PharmHGR
 
-**Pharmacogenomic Hybrid Graph Ranking** predicts missing genes given a drug and a disease, and missing diseases given a drug and a gene. This repository contains the V12 implementation and results for the *Bioinformatics* manuscript. It includes the full model, **10 standard baselines**, **6 matched ablations**, and all four main figures and two supplementary figures.
+**Pharmacogenomic Hybrid Graph Ranking** predicts missing genes given a drug and a disease, and missing diseases given a drug and a gene. This repository contains the V12 implementation and results for the *Bioinformatics* manuscript. It includes the full model, **10 standard baselines**, **6 matched ablations**, and **three main figures and three supplementary figures**.
 
 [Results](reference/summary.csv) · [All 1,020 evaluations](reference/runs.csv) · [Supplementary Tables S1–S4](reference/supplementary_tables.csv) · [Protocol and data access](docs/protocol.md) · [Baseline implementations](docs/baselines.md)
 
@@ -23,7 +23,7 @@ The study is retrospective. A query can occur in multiple partitions, and some s
 
 ## Reproduce the figures without the original data
 
-Run the commands from the repository root. The plotting environment needs Python, NumPy, pandas, Matplotlib and Pillow. Neither model training nor GPU access is required.
+The six figures can be rebuilt on CPU from the bundled results. Start with a fresh clone, or unpack the software archive and run the commands starting at `uv venv` in its root directory.
 
 ```bash
 git clone https://github.com/RTSAK8/PharmHGR.git
@@ -34,16 +34,20 @@ uv pip install -r requirements-figures.txt
 python figures/render.py
 ```
 
-The command writes new figures and source tables to `outputs/figures/`. The [manuscript PDFs](figures/published/) remain unchanged. See [the results guide](reference/README.md) for the mapping between tables, figure panels and data files.
+The [renderer](figures/render.py) writes one folder per figure under `outputs/figures/`. Use `--out PATH` to choose another directory. The [published files](figures/published/) include the exact six PDFs used in both manuscript versions, as well as PNG previews and editable SVGs. For the closest match, use Arial. Other fonts and export metadata can change file bytes. See the [results guide](reference/README.md#figure-inputs) for the input tables, seed aggregation and uncertainty intervals.
 
-| Figure | Analysis | Plot data |
-| --- | --- | --- |
-| [1](figures/published/Figure1.pdf) | Workflow and example queries | [Feature tiles, counts and examples](reference/figures/overview_data.json) |
-| [2](figures/published/Figure2.pdf) | Comparison with ten baselines | [Means](reference/figures/figure2_means.csv) · [Recovery curves](reference/figures/figure2_recall.csv) · [Individual points](reference/figures/figure2_displayed_points.csv) |
-| [3](figures/published/Figure3.pdf) | Hypergraph and Relation Score ablations | [Paired contrasts](reference/figures/figure3_source_data.csv) |
-| [4](figures/published/Figure4.pdf) | Target frequency in the training fold | [Frequency strata](reference/figures/frequency.csv) |
-| [S1](figures/published/SupplementaryFig1.pdf) | Six ablations across all nine metrics | [Differences in percentage points](reference/figures/supp1_source_data.csv) |
-| [S2](figures/published/SupplementaryFig2.pdf) | Seen and unseen training queries | [Query strata](reference/figures/query.csv) |
+| Figure | Analysis | Plotting code | Data |
+| --- | --- | --- | --- |
+| [1](figures/published/Figure1.pdf) | Workflow from entity features to classification and ranking | [Workflow](figures/plot_overview.py) | [Vector paths and labels](reference/figures/workflow.json) |
+| [2](figures/published/Figure2.pdf) | PharmHGR and ten baselines in cross-validation and transfer | [Performance](figures/plot_figure2.py) | [Means](reference/figures/figure2_means.csv) · [Recall@K](reference/figures/figure2_recall.csv) · [Points](reference/figures/figure2_displayed_points.csv) |
+| [3](figures/published/Figure3.pdf) | Hypergraph and Relation Score in one matched comparison | [Ablations](figures/plot_figure3.py) | [32 contrasts](reference/figures/figure3_source_data.csv) · [160 seed differences](reference/figures/figure3_seed_differences.csv) |
+| [S1](figures/published/SupplementaryFig1.pdf) | All six ablations across nine metrics | [Heatmaps](figures/plot_supp1.py) | [216 contrasts](reference/figures/supp1_source_data.csv) |
+| [S2](figures/published/SupplementaryFig2.pdf) | Ranking for seen and unseen queries | [Paired points](figures/plot_queries.py) | [Query strata](reference/figures/query.csv) · [Seeds](reference/figures/query_seeds.csv) |
+| [S3](figures/published/SupplementaryFig3.pdf) | Ranking by target frequency in the training fold | [Frequency groups](figures/plot_supp3.py) | [Frequency strata](reference/figures/frequency.csv) · [Seeds](reference/figures/frequency_seeds.csv) |
+
+[![Figure 3. Mean differences and one sample standard deviation for the hypergraph and Relation Score in both tasks and evaluations](figures/published/Figure3.png)](figures/published/Figure3.pdf)
+
+In Figure 3, red circles denote disease completion and blue diamonds denote gene completion. Each value is 100 × (full model − ablated model) averaged over five paired seeds. Whiskers extend one sample standard deviation in each direction. Positive values favor the full model. On DrugBank, the Relation Score improves gene ranking and lowers disease MRR and Recall@5.
 
 ## Run the experiments
 
@@ -55,7 +59,7 @@ python -m pytest -q
 python -m pharmhgr.selection
 ```
 
-The tests use synthetic examples and the reference results. Tests requiring the nine original CSVs are skipped until `PHARMHGR_DATA` is set. The selection command replays 120 baseline configuration choices from 1,500 archived validation fits.
+The [synthetic test fixture](tests/test_model.py) builds random features with a fixed seed, four typed edges and six labeled examples. The tests exercise the model, baselines, ablations, evaluation and checkpoint recovery on CPU. The [figure test](tests/test_figures.py) rebuilds all six figures and compares the numerical tables with their archived values. Tests requiring the nine original CSVs are skipped until `PHARMHGR_DATA` is set. The selection command replays 120 baseline configuration choices from 1,500 archived validation fits.
 
 ### Data access
 
@@ -103,7 +107,7 @@ Individual baseline names are case sensitive. Use `python main.py --help` to lis
 
 Each fit writes `checkpoint.pt`, `metrics.json` and `predictions.npz` under `outputs/<arm>/<task>_f<fold>_s<seed>_<arm>/`. Repeating a command resumes from the latest saved checkpoint or validates and skips completed outputs. Use one writer per run and a separate `--out` directory for an independent repeat. Keep model checkpoints and indexed predictions private.
 
-`summarize` requires complete seeds and folds for every group present. It creates `runs.csv`, `seeds.csv` and `summary.csv`. To rebuild figure data after completing both settings, run the following commands.
+`summarize` requires complete seeds and folds for every group present. It creates `runs.csv`, `seeds.csv` and `summary.csv`. After completing both settings, run these commands to rebuild the stratified summaries, check dataset counts and plot the new results. The workflow diagram uses the fixed manuscript artwork.
 
 ```bash
 python -m pharmhgr.analysis --data "$PHARMHGR_DATA" --out outputs

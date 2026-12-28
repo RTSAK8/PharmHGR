@@ -8,7 +8,6 @@ import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.patches import Circle, Rectangle, Polygon
 
 HERE = Path.cwd()
 METRICS = {"auroc": "AUROC", "auprc": "AUPRC", "mrr": "MRR", "hit5": "Recall@5"}
@@ -77,91 +76,79 @@ def export(fig, out, draft):
     plt.close(fig)
 
 
-INK, MUTED, ZERO, PALE = "#1C303B", "#465E6E", "#7B909B", "#DDE5E9"
-COLORS = ["#6D4B9F", "#AB541A"]
-LIGHT = ["#C7B7E2", "#F0C192"]
-
+INK, MUTED, GRID, RULE = '#182C3F', '#506477', '#DEE6EE', '#A8B8C7'
+TASKS = {'disease': ('#B23A3E', 'o', 4.4), 'gene': ('#205EA2', 'D', 3.75)}
+# Each column has one fixed scale for all eight rows. Domains include the entire SD.
+SCALES = {'auroc':(-2, 4.5, [-2,0,2,4]), 'auprc':(-4,9,[-4,0,4,8]),
+          'mrr':(-8,18,[-8,0,8,16]), 'hit5':(-12,27,[-12,0,12,24])}
 
 
 def draw(data):
     configure()
-    W, H = 183., 104.3
-    fig = plt.figure(figsize=(W/25.4, H/25.4))
-    ax = fig.add_axes([0,0,1,1], xlim=(0,W), ylim=(H,0), aspect="equal")
+    W, H = 183 / 25.4 * 72, 184
+    fig = plt.figure(figsize=(W/72,H/72))
+    ax = fig.add_axes([0,0,1,1], xlim=(0,W), ylim=(H,0))
     ax.set_axis_off()
 
-    def text(x,y,s,size=7.1,c=INK,bold=False,align="left"):
+    def text(x,y,s,size=7.3,c=INK,bold=False,align="left"):
         return ax.text(x,y,s,ha=align,va="center",fontsize=size,color=c,
-                       fontweight="bold" if bold else "normal",zorder=12,linespacing=1.06)
+                       fontweight="bold" if bold else "normal",zorder=10)
+    def line(x,y,u,v,c=GRID,width=.48,z=1,ls='-'):
+        ax.plot([x,u],[y,v],c=c,lw=width,zorder=z,ls=ls,solid_capstyle='butt')
 
-    def line(x,y,u,v,c=PALE,width=.5,z=1):
-        ax.plot([x,u],[y,v],c=c,lw=width,zorder=z)
-
-    def glyph(x,y,k):
-        c=COLORS[k]
-        pts=np.array([[-2.65,.95],[0,-1.3],[2.65,.95]])
-        if k==0:
-            ax.add_patch(Polygon([[x-2.65,y+.95],[x,y-1.3],[x+2.65,y+.95]],closed=True,ec=LIGHT[k],fc=LIGHT[k],lw=3,joinstyle="round"))
-        else:
-            pts[:,1]=0
-        for i,(a,b) in enumerate(pts):
-            if k==0:
-                line(x,y+.18,x+a,y+b,c,.65,3)
-            elif i:
-                line(x+pts[i-1,0],y,x+a,y,c,.85,3)
-            ax.add_patch(Circle((x+a,y+b),.83,ec=c,lw=.75,fc="white",zorder=4))
-        if k==0:
-            ax.add_patch(Circle((x,y+.18),.45,fc=c,ec="none",zorder=5))
-
-    palette=["#B64B36","#006F61"]
-    pale=["#F3BDAB","#8CD0BE"]
-    xcols=[12.0, 55.6, 99.2,142.8]
-    ticks=[[-2,0,2,4],[-4,0,4,8],[-8,0,8,16],[-10,0,10,20]]
-    for p, (arm,title) in enumerate(COMPONENTS.items()):
-        y=3.45+p*49.
-        col=COLORS[p]
-        text(.35,y,"AB"[p],10.7,INK,True)
-        glyph(9.6,y,p)
-        text(15.2,y,title,9.25,col,True)
-        line(41.3 if p else 36,y,181.8 if p else 141,y,"#B9C9D1",.6)
-        for ti,tname in enumerate(SEEDS if p==0 else []):
-            xx=145.3+ti*21.5
-            ax.add_patch(Rectangle((xx,y-1.15),3,2.3,ec=palette[ti],fc=pale[ti],lw=.6))
-            ax.plot(xx+1.5,y,marker="o" if ti==0 else "D",mec="white",mew=.35,
-                    mfc=palette[ti],ms=3.9 if ti==0 else 3.3,ls="none",zorder=5)
-            text(xx+4.5,y,tname.title(),7.0,INK,True)
-        text(2.,y+22.,"Δ score (points)",7.05,MUTED).set(rotation=90,ha="center")
-        for j,(key,label) in enumerate(METRICS.items()):
-            left=xcols[j]
-            tks=ticks[j]
-            wid=37.7
-            height=8.12
-            sy=height/abs(tks[0])
-            def Y(val):return y+30.1-val*sy
-            text(left+wid/2,y+6.25,label,7.9,INK,True,"center")
-            for tick in tks:
-                line(left,Y(tick),left+wid,Y(tick),ZERO if tick==0 else PALE,.6 if tick==0 else .4,1)
-                text(left-1.5,Y(tick),str(tick).replace("-","−"),6.3,MUTED,False,"right")
-            for si,setting in enumerate(SETTINGS):
-                xc=left+wid*(.245+.51*si)
-                text(xc,y+42.7,["Five-fold CV","Cross-dataset"][si],6.72,INK,False,"center")
-                for ti,task in enumerate(SEEDS):
-                    x=xc + (ti-.5)*8
-                    cell=data.loc[(arm,setting,task,key)]
-                    d,e=cell.difference_pp,cell.paired_sd_pp
-                    assert Y(d+e)>y+9.25 and Y(d-e)<y+38
-                    mid=Y(d)
-                    ax.add_patch(Rectangle((x-3.15,min(mid,Y(0))),6.3,abs(mid-Y(0)),fc=pale[ti],ec=palette[ti],lw=.47,zorder=2))
-                    a,b=Y(d+e),Y(d-e)
-                    line(x,a,x,b,palette[ti],.85,4)
-                    for end in (a,b):
-                        line(x-1.04,end,x+1.04,end,palette[ti],.78,4)
-                    ax.plot(x,mid,marker="o" if ti==0 else "D",mec="white",mew=.38,
-                            mfc=palette[ti],ms=4.0 if ti==0 else 3.53,zorder=5,ls="none")
-                    text(x,a-1.97 if d>0 else b+1.97,f"{d:+.2f}".replace("-","−"),6.60,palette[ti],True,"center").set_bbox(dict(pad=.12,facecolor="white",edgecolor="none"))
-    line(.5,98.3,181.8,98.3,"#B9C9D1",.6)
-    text(.55,101.8,"Δ score = 100 × (full model − model without the indicated component)",7.0,INK,True)
-    text(181.8,101.8,"Mean ± 1 s.d. across five training seeds",7.0,MUTED,False,"right")
+    # Direct labels replace the duplicated legends and panel headings.
+    xoffset = 146
+    step = (W-xoffset)/4
+    span = step-37
+    rows = [36, 51, 69, 84, 104, 119, 137, 152]
+    for x,label in [(2,'Evaluation'),(56,'Task'),(96,'Ablation')]:
+        text(x,11.8,label,7.6,bold=True)
+    for j, (metric,label) in enumerate(METRICS.items()):
+        x0 = xoffset+step*j
+        text(x0+step/2,6.6,label,8.4,INK,True,'center')
+        lo,hi,ticks = SCALES[metric]
+        def X(value):
+            return x0+8.3+span*(value-lo)/(hi-lo)
+        for t in ticks:
+            x=X(t)
+            text(x,18.7,str(t).replace('-','−'),6.45,MUTED if t else INK,not t,'center')
+            line(x,26,x,161,'#8091A2' if not t else GRID,.74 if not t else .38,2)
+        text(x0+step-12.2,18.7,'Mean Δ',6.45,MUTED,False,'center')
+    line(1,25,W-1,25,RULE,.68)
+    line(1,94,W-1,94,RULE,.68)
+    line(1,163,W-1,163,RULE,.68)
+    for y in (60,128):
+        line(55,y,W-1,y,GRID,.6)
+    for a,setting in enumerate(SETTINGS):
+        cy=(rows[4*a]+rows[4*a+3])/2
+        text(2,cy-5.2,['Five-fold CV','Cross-dataset'][a],7.5,bold=True)
+        text(2,cy+5.6,['PharmGKB','DrugBank'][a],6.95,MUTED)
+        for b,(task,(colour,mark,ms)) in enumerate(TASKS.items()):
+            ix=4*a+2*b
+            text(56,(rows[ix]+rows[ix+1])/2,task.title(),7.65,colour,True)
+            for k,(variant,title) in enumerate(COMPONENTS.items()):
+                y=rows[ix+k]
+                text(96,y,title,7.1)
+                for j,metric in enumerate(METRICS):
+                    row=data.loc[variant,setting,task,metric]
+                    d,e=row.difference_pp,row.paired_sd_pp
+                    lo,hi,_=SCALES[metric]
+                    assert lo < d-e <= d+e < hi
+                    offset=xoffset+step*j
+                    a1,m,a2=offset+8.3+span*(np.array([d-e,d,d+e])-lo)/(hi-lo)
+                    line(a1,y,a2,y,colour,1.08,4)
+                    for v in (a1,a2):
+                        line(v,y-2.15,v,y+2.15,colour,.88,4)
+                    ax.plot(m,y,marker=mark,mec='white',mew=.45,ms=ms,mfc=colour,
+                            zorder=6,ls='none')
+                    text(offset+step-3.0,y,f'{d:+.2f}'.replace('-','−'),7.12,colour,True,'right')
+    text(2,174.5,'Δ score (points) = 100 × (full model − ablated model)',7.1,INK,True)
+    text(W-1.5,174.5,'Mean ± 1 SD across five paired seeds',7.05,MUTED,False,'right')
+    fig.canvas.draw()
+    boxes=[t.get_window_extent() for t in ax.texts]
+    for j,box in enumerate(boxes):
+        assert fig.bbox.contains(*box.min) and fig.bbox.contains(*box.max), ax.texts[j]
+        assert not any(box.overlaps(b) for b in boxes[:j]), ax.texts[j]
     return fig
 
 

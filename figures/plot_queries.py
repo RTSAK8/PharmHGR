@@ -14,18 +14,19 @@ df = pd.read_csv(dst/'query.csv').set_index(['task','query','method'])
 fonts = {f.name for f in font_manager.fontManager.ttflist}
 font = next(n for n in ('Arial','Liberation Sans','DejaVu Sans') if n in fonts)
 mpl.rcParams.update({'font.family':font,'font.size':7,'pdf.fonttype':42,'ps.fonttype':42,'svg.fonttype':'none'})
-ink,grey,blue,gold = '#192F3C','#50616C','#126E9E','#BC5B1A'
+ink,grey = '#182C3F','#506477'
 W,H = 174,81
 fig = plt.figure(figsize=(W/25.4,H/25.4))
 def text(x,y,label,size=7,weight='normal',color=ink,ha='left'):
     fig.text(x/W,1-y/H,label,ha=ha,va='center',weight=weight,color=color,fontsize=size)
 for i,task in enumerate(('disease','gene')):
     left = 22 + 77*i
+    color=['#B23A3E','#205EA2'][i]
     text(left-2,3.4,'AB'[i],10,'bold')
-    text(left+4,3.4,task.title()+' completion',8,'bold')
-    for q,color,mark,x in [('Seen',gold,'s',left+4),('Unseen',blue,'o',left+34)]:
+    text(left+4,3.4,task.title()+' completion',8,'bold',color)
+    for q,mark,x in [('Seen','s',left+4),('Unseen','o',left+34)]:
         fig.add_artist(Line2D([(x+0.4)/W],[1-9/H],marker=mark,markersize=4,
-                              color=color,transform=fig.transFigure))
+                              color=color,mfc='white' if mark=='s' else color,mew=.85,transform=fig.transFigure))
         text(x+2.7,9,f"{q} (n = {int(df.loc[(task,q,'full'),'n']):,})",7,color=color)
     for j,metric in enumerate(('mrr','hit5')):
         x = left + j*38
@@ -38,15 +39,15 @@ for i,task in enumerate(('disease','gene')):
         for s in ['top','right','left']:
             ax.spines[s].set_visible(False)
         ax.spines['bottom'].set(color='#97A5AA',linewidth=.55)
-        ax.axhspan(-.5,.5,color='#FBEDF0',zorder=-3)
+        ax.axhspan(-.5,.5,color=['#FCF0EF','#EEF5FC'][i],zorder=-3)
         ax.grid(axis='x',lw=.4,color='#D9E2E6')
         for row,method in enumerate(methods):
             a,b = [df.loc[(task,q,method),metric] for q in ('Seen','Unseen')]
             ax.plot([a,b],[row,row],color='#869EA9',lw=1,zorder=2)
-            for value,col,m in [(a,gold,'s'),(b,blue,'o')]:
-                ax.plot(value,row,marker=m,mfc=col,mec='white',mew=.35,ms=4.8 if not row else 4,zorder=3)
+            for value,m in [(a,'s'),(b,'o')]:
+                ax.plot(value,row,marker=m,mfc='white' if m=='s' else color,mec=color if m=='s' else 'white',mew=.9 if m=='s' else .4,ms=4.8 if not row else 4,zorder=3)
             if i+j == 0:
                 ax.text(-.050,row,method if row else 'PharmHGR',va='center',ha='right',transform=ax.get_yaxis_transform(),
-                        fontsize=7,weight='normal' if row else 'bold',color=ink if row else '#B81B3A')
+                        fontsize=7,weight='normal' if row else 'bold',color=ink)
 for ext in ['pdf','svg','png']:
     fig.savefig(dst/f'SupplementaryFig2.{ext}',dpi=320)
